@@ -28,16 +28,18 @@ model Wallet {
 }
 
 model Transaction {
-  id             String            @id @default(cuid())
-  walletId       String
-  wallet         Wallet            @relation(fields: [walletId], references: [id])
-  type           TransactionType
-  amount         Decimal           @db.Decimal(18, 2)
-  referenceId    String?
-  idempotencyKey String?           @unique
-  status         TransactionStatus @default(COMPLETED)
-  metadata       Json?
-  createdAt      DateTime          @default(now())
+  id                 String            @id @default(cuid())
+  walletId           String
+  wallet             Wallet            @relation(fields: [walletId], references: [id])
+  type               TransactionType
+  amount             Decimal           @db.Decimal(18, 2)
+  balanceAfter       Decimal           @db.Decimal(18, 2)
+  referenceId        String?
+  idempotencyKey     String?           @unique
+  requestFingerprint String?
+  status             TransactionStatus @default(COMPLETED)
+  metadata           Json?
+  createdAt          DateTime          @default(now())
 }
 
 enum TransactionType {

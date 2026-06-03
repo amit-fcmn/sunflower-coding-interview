@@ -58,38 +58,14 @@ describe('API Key Guard', () => {
     expect(response.body.message).toBe('Invalid or missing API key');
   });
 
-  it('should allow requests with valid API key', async () => {
+  it('should allow requests with valid API key and reach the wallet endpoint', async () => {
     const response = await request(app.getHttpServer())
       .post('/players/test-id/wallet/deposit')
       .set('X-API-Key', 'test-api-key')
       .set('X-Idempotency-Key', 'test-key')
       .send({ amount: 100, currency: 'SC' });
 
-    // Should get past the guard — 501 means the stub was reached
-    expect(response.status).toBe(501);
-    expect(response.body.error).toBe('NOT_IMPLEMENTED');
-  });
-});
-
-describe('Wallet Routes (stubs)', () => {
-  it('POST /players/:id/wallet/deposit should return 501', async () => {
-    const response = await request(app.getHttpServer())
-      .post('/players/test-id/wallet/deposit')
-      .set('X-API-Key', 'test-api-key')
-      .set('X-Idempotency-Key', 'test-key')
-      .send({ amount: 100, currency: 'SC' });
-
-    expect(response.status).toBe(501);
-    expect(response.body.error).toBe('NOT_IMPLEMENTED');
-  });
-
-  it('GET /players/:id/wallet/transactions should return 501', async () => {
-    const response = await request(app.getHttpServer())
-      .get('/players/test-id/wallet/transactions')
-      .set('X-API-Key', 'test-api-key')
-      .query({ currency: 'SC' });
-
-    expect(response.status).toBe(501);
-    expect(response.body.error).toBe('NOT_IMPLEMENTED');
+    // Guard passes — any non-401 response means API key was accepted
+    expect(response.status).not.toBe(401);
   });
 });
